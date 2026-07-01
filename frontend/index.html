@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Quality Index Predictor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 Air Quality Index Predictor</h1>
+            <p class="subtitle">Predict AQI using multiple machine learning models</p>
+        </header>
+
+        <div class="status-bar" id="statusBar">
+            <div class="status-item">
+                <span class="status-label">API Status:</span>
+                <span class="status-value" id="apiStatus">Checking...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Models Loaded:</span>
+                <span class="status-value" id="modelsLoaded">-</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2>Enter Air Quality Parameters</h2>
+                <p class="info-text">Enter raw measurement values - they will be automatically normalized</p>
+
+                <form id="predictionForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="pm25">PM2.5 (µg/m³)</label>
+                            <input type="number" id="pm25" name="PM2_5" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-500</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pm10">PM10 (µg/m³)</label>
+                            <input type="number" id="pm10" name="PM10" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-600</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="no">NO (µg/m³)</label>
+                            <input type="number" id="no" name="NO" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-200</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="no2">NO2 (µg/m³)</label>
+                            <input type="number" id="no2" name="NO2" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-200</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nox">NOx (ppb)</label>
+                            <input type="number" id="nox" name="NOx" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-400</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nh3">NH3 (µg/m³)</label>
+                            <input type="number" id="nh3" name="NH3" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-400</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="co">CO (mg/m³)</label>
+                            <input type="number" id="co" name="CO" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-10</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="so2">SO2 (µg/m³)</label>
+                            <input type="number" id="so2" name="SO2" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-80</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="o3">O3 (µg/m³)</label>
+                            <input type="number" id="o3" name="O3" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-300</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="benzene">Benzene (µg/m³)</label>
+                            <input type="number" id="benzene" name="Benzene" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-20</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="toluene">Toluene (µg/m³)</label>
+                            <input type="number" id="toluene" name="Toluene" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-100</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="xylene">Xylene (µg/m³)</label>
+                            <input type="number" id="xylene" name="Xylene" step="0.1" min="0" required>
+                            <span class="hint">Typical: 0-100</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="model">Select Prediction Model</label>
+                        <select id="model" name="model" required>
+                            <option value="random_forest">Random Forest (Recommended)</option>
+                            <option value="gradient_boost">Gradient Boosting</option>
+                            <option value="decision_tree">Decision Tree</option>
+                            <option value="knn">K-Nearest Neighbors</option>
+                            <option value="linear_regression">Linear Regression</option>
+                        </select>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" onclick="fillSampleData()">
+                            📝 Fill Sample Data
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                            🗑️ Clear Form
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            🔮 Predict AQI
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="result-section" id="resultSection" style="display: none;">
+                <h2>Prediction Result</h2>
+                <div class="result-card">
+                    <div class="aqi-display">
+                        <div class="aqi-value" id="aqiValue">-</div>
+                        <div class="aqi-category" id="aqiCategory">-</div>
+                    </div>
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Model Used:</span>
+                            <span class="detail-value" id="modelUsed">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Status:</span>
+                            <span class="detail-value" id="predictionStatus">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Health Advice:</span>
+                            <span class="detail-value" id="healthAdvice">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="error-section" id="errorSection" style="display: none;">
+                <div class="error-card">
+                    <h3>⚠️ Error</h3>
+                    <p id="errorMessage"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>📊 AQI Categories</h3>
+            <div class="aqi-legend">
+                <div class="legend-item good">
+                    <span class="legend-color"></span>
+                    <span class="legend-text">0-50: Good</span>
+                </div>
+                <div class="legend-item moderate">
+                    <span class="legend-color"></span>
+                    <span class="legend-text">51-100: Moderate</span>
+                </div>
+                <div class="legend-item unhealthy-sensitive">
+                    <span class="legend-color"></span>
+                    <span class="legend-text">101-150: Unhealthy for Sensitive Groups</span>
+                </div>
+                <div class="legend-item unhealthy">
+                    <span class="legend-color"></span>
+                    <span class="legend-text">151-200: Unhealthy</span>
+                </div>
+                <div class="legend-item very-unhealthy">
+                    <span class="legend-color"></span>
+                    <span class="legend-text">201-300: Very Unhealthy</span>
+                </div>
+                <div class="legend-item hazardous">
+                    <span class="legend-color"></span>
+                    <span class="legend-text">301+: Hazardous</span>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2025 Air Quality Index Predictor | Powered by Machine Learning</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
